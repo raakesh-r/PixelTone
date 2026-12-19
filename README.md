@@ -2,6 +2,16 @@
 
 A retro ringtone composer. Place notes on the grid, adjust tempo and sound, and export your melody as WAV or MP3.
 
+## Screenshots
+
+### Composer overview
+
+![PixelTone composer showing the note editor and export controls](screenshots/composer.png)
+
+### Note grid
+
+![A custom melody placed on the PixelTone note grid](screenshots/note-grid.png)
+
 ## Run locally
 
 Open `index.html` in a modern browser. No server or installation is required. Keep the `vendor` folder alongside the HTML file for MP3 export.
