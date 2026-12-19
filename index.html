@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -6,9 +6,15 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151a19;color:#e6ebd9;font:15px system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:32px 20px}header{display:flex;align-items:center;gap:16px;margin-bottom:24px}.badge{background:#b8d477;color:#25351e;border-radius:14px;padding:13px;font-size:26px}h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:-2px}p{color:#aeb8a6;margin:5px 0}.panel{background:#232b27;border:1px solid #39453d;border-radius:18px;padding:20px;margin-bottom:16px}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;gap:6px;color:#bcc8b6;font-size:13px}input,select,button{font:inherit;border-radius:9px;border:1px solid #506054;background:#303c34;color:#eef3e4;padding:10px 12px}input[type=number]{width:90px}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(1.17)}button:focus-visible{outline:3px solid #e6e9a3;outline-offset:2px}.primary{background:#bdd985;color:#1d2b15;border-color:#bdd985}.screen{background:#bbce83;color:#26371c;border:8px solid #778b53;border-radius:16px;padding:16px;box-shadow:inset 0 0 18px #819751}.screenhead{display:flex;justify-content:space-between;align-items:center;font:700 14px monospace;margin-bottom:12px;gap:8px}.scroll{overflow-x:auto;padding-bottom:6px}.grid{display:grid;gap:3px;min-width:570px;align-items:center}.pitch{font:700 12px monospace;text-align:right;padding-right:6px}.cell{padding:0;height:25px;border-radius:3px;border:1px solid #8ca563;background:#afc47b;min-width:0}.cell.beat{border-left:3px solid #71894c}.cell.on{background:#354c24;border-color:#354c24}.cell.playing{box-shadow:inset 0 0 0 2px #f3f5bd;background:#94ac5c}.cell.on.playing{background:#354c24}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.muted{font-size:13px;color:#aeb8a6}.screen .muted{color:#3c502a}h2{font-size:18px;margin:0 0 14px}.bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}#status{min-height:20px}a{color:#bdd985}
 </style>
+<link rel="stylesheet" href="./audio-editor.css">
 </head>
 <body><main>
 <header><div class="badge">♫</div><div><h1>PixelTone</h1><p>Retro ringtone composer</p></div></header>
+<nav class="tabs" aria-label="Composer mode">
+<button id="tab-notes" class="tab active" aria-pressed="true">Note composer</button>
+<button id="tab-audio" class="tab" aria-pressed="false">Audio editor</button>
+</nav>
+<div id="notes-view">
 <section class="panel controls">
 <label>Ringtone name<input id="name" value="My ringtone" maxlength="60"></label>
 <label>Tempo (BPM)<input id="tempo" type="number" min="40" max="240" value="120"></label>
@@ -24,6 +30,39 @@
 <div class="actions"><button id="play" class="primary">▶ Play</button><button id="stop">■ Stop</button><button id="loop">Loop: off</button><button id="clear">Clear notes</button><button id="demo">Load example</button></div>
 </section>
 <section class="panel"><h2>Save &amp; export</h2><div class="actions"><button id="wav" class="primary">Export WAV</button><button id="mp3">Export MP3</button><button id="save">Save project</button><button id="load">Open project</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="status" class="muted" role="status">WAV audio can be used as a ringtone on devices that support it.</p></section>
+</div>
+<section id="audio-view" hidden>
+<section class="panel">
+<h2>Audio ringtone editor</h2>
+<p>Import an audio file you have permission to use, then select a clip of up to 30 seconds.</p>
+<div class="audio-fields">
+<label>Audio file<input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac"></label>
+<label>Ringtone name<input id="audio-name" maxlength="60" value="Audio ringtone"></label>
+<label>Song link (optional reference)<input id="song-link" type="url" placeholder="Spotify or YouTube music link"></label>
+</div>
+<p class="muted">The reference link is saved in this browser when storage is available. Import audio from a local file.</p>
+<p id="audio-status" class="muted" role="status">Choose an audio file to begin.</p>
+</section>
+<section class="panel">
+<h2>Clip selection</h2>
+<div class="wave-wrap"><canvas id="wave" aria-label="Audio waveform and selected clip"></canvas></div>
+<p class="muted">Drag the selection handles on the waveform or adjust the controls below.</p>
+<div class="range-fields">
+<label>Start (seconds)<input id="clip-start" type="range" min="0" max="1" step="0.01" value="0" disabled><output id="start-value">0.00 s</output></label>
+<label>End (seconds)<input id="clip-end" type="range" min="0" max="1" step="0.01" value="1" disabled><output id="end-value">0.00 s</output></label>
+<label>Fade in (seconds)<input id="fade-in" type="range" min="0" max="5" step="0.1" value="0.2"><output id="fade-in-value">0.2 s</output></label>
+<label>Fade out (seconds)<input id="fade-out" type="range" min="0" max="5" step="0.1" value="0.4"><output id="fade-out-value">0.4 s</output></label>
+</div>
+<p id="clip-length" class="muted">Clip length 0.00 s</p>
+<div class="actions"><button id="audio-preview" class="primary" disabled>▶ Preview clip</button><button id="audio-stop" disabled>■ Stop</button></div>
+</section>
+<section class="panel">
+<h2>Export clip</h2>
+<div class="actions"><button id="clip-wav" class="primary" disabled>Export WAV</button><button id="clip-mp3" disabled>Export MP3</button></div>
+<p class="muted">Exports are mono. MP3 uses 128 kbps.</p>
+</section>
+</section>
+
 </main>
 <script src="./vendor/lamejs.js"></script>
 <script>
@@ -47,11 +86,12 @@ function stop(){playing=false;clearTimeout(timer);visual.forEach(clearTimeout);v
 function config(){let bpm=Math.min(240,Math.max(40,+$('tempo').value||120));$('tempo').value=bpm;return {step:60/bpm*(+$('duration').value),voice:$('voice').value}}
 function tone(context,dest,n,t,d,voice,track){if(n===null)return;let o=context.createOscillator(),g=context.createGain();o.type=voice;o.frequency.value=440*Math.pow(2,(n-69)/12);let end=t+d*.88;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.19,t+.008);g.gain.setValueAtTime(.16,Math.max(t+.008,end-.025));g.gain.linearRampToValueAtTime(0,end);o.connect(g);g.connect(dest);o.start(t);o.stop(end+.01);if(track)sources.push(o);o.onended=()=>{o.disconnect();g.disconnect();if(track)sources=sources.filter(s=>s!==o)}}
 async function play(){stop();try{ctx=ctx||new AudioContext();await ctx.resume();playing=true;$('play').textContent='↻ Restart';let c=config();function cycle(){if(!playing)return;let start=ctx.currentTime+.05;notes.forEach((n,i)=>{tone(ctx,ctx.destination,n,start+i*c.step,c.step,c.voice,true);visual.push(setTimeout(()=>{document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));document.querySelectorAll('[data-step="'+i+'"]').forEach(b=>b.classList.add('playing'))},(start-ctx.currentTime+i*c.step)*1000))});timer=setTimeout(()=>{if(loop)cycle();else stop()},(notes.length*c.step+.06)*1000)}cycle()}catch(e){stop();$('status').textContent='Audio playback unavailable: '+e.message}}
+window.pixelToneStopNotes=stop;
 $('play').onclick=play;$('stop').onclick=stop;$('loop').onclick=()=>{loop=!loop;$('loop').textContent='Loop: '+(loop?'on':'off')};
 $('length').onchange=()=>{stop();let l=+$('length').value;notes=Array.from({length:l},(_,i)=>notes[i]??null);render()};
 ['tempo','duration','voice'].forEach(id=>$(id).onchange=stop);
 $('clear').onclick=()=>{stop();notes.fill(null);render()};$('demo').onclick=()=>{stop();example()};
-function download(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('name').value.trim().replace(/[<>:"/\\|?*]/g,'_')||'ringtone')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function download(blob,ext,filename=$('name').value){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(filename.trim().replace(/[<>:"/\\|?*]/g,'_')||'ringtone')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('save').onclick=()=>{download(new Blob([JSON.stringify({name:$('name').value,tempo:+$('tempo').value,steps:notes.length,duration:$('duration').value,voice:$('voice').value,notes},null,2)],{type:'application/json'}),'json');$('status').textContent='Project saved.'};
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{let p=JSON.parse(await f.text());if(![8,16,24,32].includes(p.steps)||!Array.isArray(p.notes)||p.notes.length!==p.steps||!p.notes.every(n=>n===null||(Number.isInteger(n)&&n>=60&&n<=84))||!['1','.5','.25'].includes(p.duration)||!['square','triangle','sine'].includes(p.voice)||!Number.isFinite(p.tempo)||p.tempo<40||p.tempo>240)throw Error();stop();notes=p.notes;$('name').value=String(p.name||'Ringtone').slice(0,60);$('tempo').value=p.tempo;$('length').value=p.steps;$('duration').value=p.duration;$('voice').value=p.voice;render();$('status').textContent='Project opened.'}catch{$('status').textContent='Could not open this project file.'}finally{$('file').value=''}};
@@ -86,4 +126,5 @@ $('wav').onclick=()=>exportAudio('wav');
 $('mp3').onclick=()=>exportAudio('mp3');
 example();
 </script>
+<script src="./audio-editor.js"></script>
 </body></html>

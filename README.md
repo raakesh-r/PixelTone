@@ -18,6 +18,18 @@ Open `index.html` in a modern browser. No server or installation is required. Ke
 
 Use Save project and Open project to keep and restore editable melodies.
 
+### Audio editor
+
+![PixelTone audio editor showing a waveform and clip selection](screenshots/audio-editor.png)
+
+## Audio ringtone editor
+
+1. Open **Audio editor** and choose a local audio file you have permission to use. MP3 and WAV are recommended.
+2. Optionally paste a Spotify or YouTube link for reference. The link is saved in the browser when local storage is available. It does not download audio.
+3. Drag the waveform handles or use **Start** and **End** to select up to 30 seconds.
+4. Adjust **Fade in** and **Fade out** to soften the clip edges. Fades are shortened proportionally if they exceed the clip length.
+5. Preview the clip, then export as WAV or 128 kbps MP3. Both exports are mono.
+
 ## Features and controls
 
 ### Melody settings
