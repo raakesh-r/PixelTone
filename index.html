@@ -46,6 +46,14 @@
 <section class="panel">
 <h2>Clip selection</h2>
 <div class="wave-wrap"><canvas id="wave" aria-label="Audio waveform and selected clip"></canvas></div>
+<div class="zoom-controls">
+<button id="zoom-out" disabled aria-label="Zoom out">−</button>
+<span id="zoom-value">1×</span>
+<button id="zoom-in" disabled aria-label="Zoom in">+</button>
+<button id="zoom-selection" disabled>Fit selection</button>
+<label class="pan-label">Waveform position<input id="wave-pan" type="range" min="0" max="1" step="0.01" value="0" disabled></label>
+<span id="wave-window" class="muted">0.00–0.00 s</span>
+</div>
 <p class="muted">Drag the selection handles on the waveform or adjust the controls below.</p>
 <div class="range-fields">
 <label>Start (seconds)<input id="clip-start" type="range" min="0" max="1" step="0.01" value="0" disabled><output id="start-value">0.00 s</output></label>
@@ -54,10 +62,18 @@
 <label>Fade out (seconds)<input id="fade-out" type="range" min="0" max="5" step="0.1" value="0.4"><output id="fade-out-value">0.4 s</output></label>
 </div>
 <p id="clip-length" class="muted">Clip length 0.00 s</p>
-<div class="actions"><button id="audio-preview" class="primary" disabled>▶ Preview clip</button><button id="audio-stop" disabled>■ Stop</button></div>
+
 </section>
 <section class="panel">
-<h2>Export clip</h2>
+<h2>Classic Nokia-style ringtone</h2>
+<p>Estimate the melody of your selected clip and play it with a monophonic square-wave beep. Mixed songs may produce imperfect notes. You can adjust the detected pitches below.</p>
+<div class="actions"><button id="convert" class="primary" disabled>Convert to classic ringtone</button></div>
+<p id="convert-status" class="muted" role="status">Import audio and select a clip first.</p>
+<div id="detected-notes" class="detected-notes"></div>
+<div class="actions"><button id="audio-preview" class="primary" disabled>▶ Preview classic ringtone</button><button id="audio-stop" disabled>■ Stop</button></div>
+</section>
+<section class="panel">
+<h2>Export classic ringtone</h2>
 <div class="actions"><button id="clip-wav" class="primary" disabled>Export WAV</button><button id="clip-mp3" disabled>Export MP3</button></div>
 <p class="muted">Exports are mono. MP3 uses 128 kbps.</p>
 </section>
@@ -126,5 +142,6 @@ $('wav').onclick=()=>exportAudio('wav');
 $('mp3').onclick=()=>exportAudio('mp3');
 example();
 </script>
+<script src="./melody-extract.js"></script>
 <script src="./audio-editor.js"></script>
 </body></html>

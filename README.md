@@ -22,13 +22,15 @@ Use Save project and Open project to keep and restore editable melodies.
 
 ![PixelTone audio editor showing a waveform and clip selection](screenshots/audio-editor.png)
 
-## Audio ringtone editor
+## Classic ringtone from audio
 
-1. Open **Audio editor** and choose a local audio file you have permission to use. MP3 and WAV are recommended.
-2. Optionally paste a Spotify or YouTube link for reference. The link is saved in the browser when local storage is available. It does not download audio.
-3. Drag the waveform handles or use **Start** and **End** to select up to 30 seconds.
-4. Adjust **Fade in** and **Fade out** to soften the clip edges. Fades are shortened proportionally if they exceed the clip length.
-5. Preview the clip, then export as WAV or 128 kbps MP3. Both exports are mono.
+1. Open **Audio editor** and import a local audio file you have permission to use.
+2. Optionally add a Spotify or YouTube reference link. The link is saved in your browser when storage is available. Audio comes from the local file.
+3. Select up to 30 seconds using the waveform handles or Start and End sliders. Use **+**, **−**, **Fit selection**, and **Waveform position** to zoom and pan.
+4. Click **Convert to classic ringtone**. PixelTone estimates one pitch at a time and synthesizes the detected notes with a square-wave beep.
+5. Review the detected pitches and adjust individual notes if needed. Preview the synthesized ringtone, set fades, and export WAV or 128 kbps MP3.
+
+Melody detection is approximate. Clear solo melodies generally work best. In mixed songs, vocals, instruments, and harmonics can compete for detection. The exports contain the synthesized notes in mono.
 
 ## Features and controls
 
