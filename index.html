@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelTone Composer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151a19;color:#e6ebd9;font:15px system-ui,sans-serif}main{max-width:1040px;margin:auto;padding:32px 20px}header{display:flex;align-items:center;gap:16px;margin-bottom:24px}.badge{background:#b8d477;color:#25351e;border-radius:14px;padding:13px;font-size:26px}h1{margin:0;font-size:clamp(26px,5vw,42px);letter-spacing:-2px}p{color:#aeb8a6;margin:5px 0}.panel{background:#232b27;border:1px solid #39453d;border-radius:18px;padding:20px;margin-bottom:16px}.controls{display:flex;gap:14px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;gap:6px;color:#bcc8b6;font-size:13px}input,select,button{font:inherit;border-radius:9px;border:1px solid #506054;background:#303c34;color:#eef3e4;padding:10px 12px}input[type=number]{width:90px}button{cursor:pointer;font-weight:600}button:hover{filter:brightness(1.17)}button:focus-visible{outline:3px solid #e6e9a3;outline-offset:2px}.primary{background:#bdd985;color:#1d2b15;border-color:#bdd985}.screen{background:#bbce83;color:#26371c;border:8px solid #778b53;border-radius:16px;padding:16px;box-shadow:inset 0 0 18px #819751}.screenhead{display:flex;justify-content:space-between;align-items:center;font:700 14px monospace;margin-bottom:12px;gap:8px}.scroll{overflow-x:auto;padding-bottom:6px}.grid{display:grid;gap:3px;min-width:570px;align-items:center}.pitch{font:700 12px monospace;text-align:right;padding-right:6px}.cell{padding:0;height:25px;border-radius:3px;border:1px solid #8ca563;background:#afc47b;min-width:0}.cell.beat{border-left:3px solid #71894c}.cell.on{background:#354c24;border-color:#354c24}.cell.playing{box-shadow:inset 0 0 0 2px #f3f5bd;background:#94ac5c}.cell.on.playing{background:#354c24}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.muted{font-size:13px;color:#aeb8a6}.screen .muted{color:#3c502a}h2{font-size:18px;margin:0 0 14px}.bottom{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}#status{min-height:20px}a{color:#bdd985}
+</style>
+</head>
+<body><main>
+<header><div class="badge">♫</div><div><h1>PixelTone</h1><p>Retro ringtone composer</p></div></header>
+<section class="panel controls">
+<label>Ringtone name<input id="name" value="My ringtone" maxlength="60"></label>
+<label>Tempo (BPM)<input id="tempo" type="number" min="40" max="240" value="120"></label>
+<label>Steps<select id="length"><option>8</option><option selected>16</option><option>24</option><option>32</option></select></label>
+<label>Note length<select id="duration"><option value="1">Quarter</option><option value=".5" selected>Eighth</option><option value=".25">Sixteenth</option></select></label>
+<label>Sound<select id="voice"><option value="square">Classic beep</option><option value="triangle">Soft chip</option><option value="sine">Pure tone</option></select></label>
+</section>
+<section class="panel">
+<h2>Note editor</h2>
+<div class="screen"><div class="screenhead"><span>♪ MELODY SEQUENCE</span><span id="counter">16 STEPS</span></div>
+<div class="scroll"><div id="grid" class="grid" aria-label="Music note grid"></div></div>
+<p class="muted">Click a square to place a note. Click it again to remove it. One note per step.</p></div>
+<div class="actions"><button id="play" class="primary">▶ Play</button><button id="stop">■ Stop</button><button id="loop">Loop: off</button><button id="clear">Clear notes</button><button id="demo">Load example</button></div>
+</section>
+<section class="panel"><h2>Save &amp; export</h2><div class="actions"><button id="wav" class="primary">Export WAV</button><button id="mp3">Export MP3</button><button id="save">Save project</button><button id="load">Open project</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="status" class="muted" role="status">WAV audio can be used as a ringtone on devices that support it.</p></section>
+</main>
+<script src="./vendor/lamejs.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const pitches=Array.from({length:25},(_,i)=>84-i);
+const label=n=>names[n%12]+(Math.floor(n/12)-1);
+let notes=Array(16).fill(null),ctx=null, sources=[],timer=null,visual=[],loop=false,playing=false;
+function example(){notes=Array.from({length:+$('length').value},(_,i)=>[72,74,76,79,76,74,72,null,67,69,71,72,71,69,67,null][i%16]);render()}
+function render(){
+ const g=$('grid');g.replaceChildren();g.style.gridTemplateColumns='42px repeat('+notes.length+', minmax(25px, 1fr))';g.style.minWidth=(46+notes.length*28)+'px';
+ $('counter').textContent=notes.length+' STEPS';
+ g.append(document.createElement('span'));
+ notes.forEach((_,i)=>{let s=document.createElement('span');s.className='pitch';s.textContent=i+1;g.append(s)});
+ pitches.forEach(n=>{
+ let s=document.createElement('span');s.className='pitch';s.textContent=label(n);g.append(s);
+ notes.forEach((v,i)=>{let b=document.createElement('button');b.className='cell'+(i%4===0?' beat':'')+(v===n?' on':'');b.dataset.step=i;b.title=label(n)+' · step '+(i+1);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',v===n);b.onclick=()=>{stop();notes[i]=notes[i]===n?null:n;render()};g.append(b)})
+ })
+}
+function stop(){playing=false;clearTimeout(timer);visual.forEach(clearTimeout);visual=[];sources.forEach(o=>{try{o.stop()}catch{}});sources=[];document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));$('play').textContent='▶ Play'}
+function config(){let bpm=Math.min(240,Math.max(40,+$('tempo').value||120));$('tempo').value=bpm;return {step:60/bpm*(+$('duration').value),voice:$('voice').value}}
+function tone(context,dest,n,t,d,voice,track){if(n===null)return;let o=context.createOscillator(),g=context.createGain();o.type=voice;o.frequency.value=440*Math.pow(2,(n-69)/12);let end=t+d*.88;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.19,t+.008);g.gain.setValueAtTime(.16,Math.max(t+.008,end-.025));g.gain.linearRampToValueAtTime(0,end);o.connect(g);g.connect(dest);o.start(t);o.stop(end+.01);if(track)sources.push(o);o.onended=()=>{o.disconnect();g.disconnect();if(track)sources=sources.filter(s=>s!==o)}}
+async function play(){stop();try{ctx=ctx||new AudioContext();await ctx.resume();playing=true;$('play').textContent='↻ Restart';let c=config();function cycle(){if(!playing)return;let start=ctx.currentTime+.05;notes.forEach((n,i)=>{tone(ctx,ctx.destination,n,start+i*c.step,c.step,c.voice,true);visual.push(setTimeout(()=>{document.querySelectorAll('.playing').forEach(b=>b.classList.remove('playing'));document.querySelectorAll('[data-step="'+i+'"]').forEach(b=>b.classList.add('playing'))},(start-ctx.currentTime+i*c.step)*1000))});timer=setTimeout(()=>{if(loop)cycle();else stop()},(notes.length*c.step+.06)*1000)}cycle()}catch(e){stop();$('status').textContent='Audio playback unavailable: '+e.message}}
+$('play').onclick=play;$('stop').onclick=stop;$('loop').onclick=()=>{loop=!loop;$('loop').textContent='Loop: '+(loop?'on':'off')};
+$('length').onchange=()=>{stop();let l=+$('length').value;notes=Array.from({length:l},(_,i)=>notes[i]??null);render()};
+['tempo','duration','voice'].forEach(id=>$(id).onchange=stop);
+$('clear').onclick=()=>{stop();notes.fill(null);render()};$('demo').onclick=()=>{stop();example()};
+function download(blob,ext){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=($('name').value.trim().replace(/[<>:"/\\|?*]/g,'_')||'ringtone')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('save').onclick=()=>{download(new Blob([JSON.stringify({name:$('name').value,tempo:+$('tempo').value,steps:notes.length,duration:$('duration').value,voice:$('voice').value,notes},null,2)],{type:'application/json'}),'json');$('status').textContent='Project saved.'};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async()=>{let f=$('file').files[0];if(!f)return;try{let p=JSON.parse(await f.text());if(![8,16,24,32].includes(p.steps)||!Array.isArray(p.notes)||p.notes.length!==p.steps||!p.notes.every(n=>n===null||(Number.isInteger(n)&&n>=60&&n<=84))||!['1','.5','.25'].includes(p.duration)||!['square','triangle','sine'].includes(p.voice)||!Number.isFinite(p.tempo)||p.tempo<40||p.tempo>240)throw Error();stop();notes=p.notes;$('name').value=String(p.name||'Ringtone').slice(0,60);$('tempo').value=p.tempo;$('length').value=p.steps;$('duration').value=p.duration;$('voice').value=p.voice;render();$('status').textContent='Project opened.'}catch{$('status').textContent='Could not open this project file.'}finally{$('file').value=''}};
+function wavBlob(buf){let samples=buf.getChannelData(0),ab=new ArrayBuffer(44+samples.length*2),v=new DataView(ab);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}str(0,'RIFF');v.setUint32(4,36+samples.length*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,samples.length*2,true);samples.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return new Blob([ab],{type:'audio/wav'})}
+async function renderAudio(){
+ let c=config(),rate=44100,off=new OfflineAudioContext(1,Math.ceil((notes.length*c.step+.15)*rate),rate);
+ notes.forEach((n,i)=>tone(off,off.destination,n,i*c.step,c.step,c.voice,false));
+ return await off.startRendering();
+}
+function mp3Blob(buf){
+ const encoder=new lamejs.Mp3Encoder(1,buf.sampleRate,128);
+ const samples=buf.getChannelData(0), chunks=[];
+ for(let i=0;i<samples.length;i+=1152){
+  const block=samples.subarray(i,i+1152), pcm=new Int16Array(block.length);
+  for(let j=0;j<block.length;j++)pcm[j]=Math.round(Math.max(-1,Math.min(1,block[j]))*32767);
+  const data=encoder.encodeBuffer(pcm);if(data.length)chunks.push(data);
+ }
+ const tail=encoder.flush();if(tail.length)chunks.push(tail);
+ return new Blob(chunks,{type:'audio/mpeg'});
+}
+async function exportAudio(format){
+ const buttons=[$('wav'),$('mp3')];buttons.forEach(b=>b.disabled=true);
+ $('status').textContent='Preparing '+format.toUpperCase()+'…';
+ try{
+  const buf=await renderAudio();
+  download(format==='mp3'?mp3Blob(buf):wavBlob(buf),format);
+  $('status').textContent=format.toUpperCase()+' exported.';
+ }catch(e){$('status').textContent='Export failed: '+e.message}
+ finally{buttons.forEach(b=>b.disabled=false)}
+}
+$('wav').onclick=()=>exportAudio('wav');
+$('mp3').onclick=()=>exportAudio('mp3');
+example();
+</script>
+</body></html>

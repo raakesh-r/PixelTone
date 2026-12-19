@@ -1,0 +1,13 @@
+﻿# PixelTone
+
+A retro ringtone composer. Place notes on the grid, adjust tempo and sound, and export your melody as WAV or MP3.
+
+## Run locally
+
+Open `index.html` in a modern browser. No server or installation is required. Keep the `vendor` folder alongside the HTML file for MP3 export.
+
+Use Save project and Open project to keep and restore editable melodies.
+
+## Third-party software
+
+MP3 encoding uses [@breezystack/lamejs](https://github.com/shijinyu/lamejs), distributed under LGPL-3.0. See `vendor/lamejs-LICENSE.txt` and the upstream repository for source.
