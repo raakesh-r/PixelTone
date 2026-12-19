@@ -1,6 +1,6 @@
 ﻿# PixelTone
 
-A retro ringtone composer. Place notes on the grid, adjust tempo and sound, and export your melody as WAV or MP3.
+A retro ringtone composer inspired by a popular feature on retro Nokia phones. Place notes on the grid, adjust tempo and sound, and export your melody as WAV or MP3.
 
 ## Screenshots
 
